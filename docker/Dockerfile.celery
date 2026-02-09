@@ -1,0 +1,17 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+
+ENV POETRY_VERSION=1.8.3
+ENV POETRY_VIRTUALENVS_CREATE=false
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+RUN pip install --no-cache-dir "poetry==${POETRY_VERSION}"
+
+COPY pyproject.toml README.md /app/
+RUN poetry install --no-interaction --no-ansi --without dev
+
+COPY . /app
+
+CMD ["celery", "-A", "app.tasks.celery_app.celery_app", "worker", "-l", "info"]
